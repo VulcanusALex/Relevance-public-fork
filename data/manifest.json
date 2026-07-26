@@ -1,40 +1,26 @@
 {
  "ai_summary": {
-  "enabled": true
+  "enabled": false
  },
  "app": "personal-newsdash",
  "app_version": "0.6.0",
- "build_id": "20260726T151904Z",
- "crypto": {
-  "alg": "AES-256-GCM",
-  "check": {
-   "aad": "newsdash:v1:check",
-   "ct": "eltdH7dvSaIMO0n9Sf9vC02tve1cf5sJEJT7",
-   "nonce": "ZEC5sfBuaCmyk881"
-  },
-  "kdf": {
-   "hash": "SHA-256",
-   "iterations": 600000,
-   "name": "PBKDF2",
-   "salt": "MbOEjtVM26SP9/DjClLd3w=="
-  }
- },
- "generated_at": "2026-07-26T15:19:04Z",
- "insights_file": "insights.json",
+ "build_id": "20260726T183014Z",
+ "generated_at": "2026-07-26T18:30:14Z",
+ "insights_file": null,
  "schema_version": 1,
  "sections": [
   {
    "category": "open",
-   "count": 73,
+   "count": 145,
    "encrypted": false,
    "file": "news.json",
    "id": "news",
    "kind": "news",
-   "status": "degraded"
+   "status": "ok"
   },
   {
    "category": "optional",
-   "count": 0,
+   "count": 10,
    "encrypted": false,
    "file": "papers.json",
    "id": "papers",
@@ -43,7 +29,7 @@
   }
  ],
  "site": {
-  "default_language": "en",
+  "default_language": "zh",
   "languages": [
    "en",
    "zh"
@@ -54,12 +40,16 @@
   },
   "subtitle": "",
   "theme": "the-type",
-  "timezone": "America/Chicago",
+  "timezone": "Europe/Rome",
   "title": "Relevance",
   "visibility": "public"
  },
  "source_status_file": "source-status.json",
  "status": "ok",
  "threads_file": "threads.json",
- "threads_private_file": null
+ "threads_private_file": null,
+ "translate": {
+  "enabled": true,
+  "target": "zh"
+ }
 }

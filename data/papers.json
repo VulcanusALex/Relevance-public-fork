@@ -1,19 +1,337 @@
 {
- "items": [],
+ "items": [
+  {
+   "authors": [
+    "Kevin Schott",
+    "Dagmar Kern",
+    "Daniel Hienert"
+   ],
+   "category": "optional",
+   "extra": {
+    "abstract_snippet": "Large language models can make conversational product advisors fluent but opaque. If they hide the logic behind a ranking and the evidence for a recommendation inside natural-language replies, they challenge users' ability to understand, trust, and steer the results. One response is to build transparency into the advisor. We report a formative, moderated think-aloud usability study of one such system: a chatbot for laptop search with constrained natural-language generation, an on-demand ranking…",
+    "arxiv_id": "2607.21513"
+   },
+   "id": "cf75fc92fc6a3f06",
+   "kind": "paper",
+   "lang": "en",
+   "published_at": "2026-07-23T16:58:34Z",
+   "score": 0.3475,
+   "section": "papers",
+   "source": "arXiv cs.HC (writing & docs)",
+   "source_id": "arxiv_hci_writing",
+   "summary": "Large language models can make conversational product advisors fluent but opaque. If they hide the logic behind a ranking and the evidence for a recommendation inside natural-language replies, they challenge users' ability to understand, trust, and steer the results. One response is to build…",
+   "summary_zh": "大语言模型能使对话式产品顾问的回答流畅，但也导致其内部机制不透明。如果推荐系统将其排序逻辑和证据隐藏在自然语言回复中，将阻碍用户理解、信任及操控结果的能力。对此的一种应对策略是构建...",
+   "tags": [
+    "ux",
+    "llm"
+   ],
+   "title": "Transparent by Design, Usable in Practice? A Formative Usability Study of a Conversational Product Advisor",
+   "title_zh": "设计透明，实践易用？对话式产品顾问的形成性可用性研究",
+   "translated_from": "8f8fb8b9bf64",
+   "url": "https://arxiv.org/abs/2607.21513v1",
+   "venue": "arXiv cs.HC"
+  },
+  {
+   "authors": [
+    "Ashu Gupta",
+    "Cameron Owens",
+    "Benjamin Wilson-Langman",
+    "Max Hill",
+    "Jason Cox",
+    "Joshua Clinton"
+   ],
+   "category": "optional",
+   "extra": {
+    "abstract_snippet": "Political legislation affects the well-being and livelihoods of constituents. In the U.S. Congress a representative's voting record on bills and legislation is public. These bills have themes associated with them, such as veterans' affairs, coastal monitoring, agricultural appropriations, etc. A bill on veterans' affairs may affect a constituency differently if they have a high percentage of veterans. In this work, we demonstrate how congressional vote outcomes can be merged with typical…",
+    "arxiv_id": "2607.21502"
+   },
+   "id": "fde64d4ce07cba6c",
+   "kind": "paper",
+   "lang": "en",
+   "published_at": "2026-07-23T16:50:58Z",
+   "score": 0.5797,
+   "section": "papers",
+   "source": "arXiv cs.HC + cs.GR",
+   "source_id": "arxiv_datavis",
+   "summary": "Political legislation affects the well-being and livelihoods of constituents. In the U.S. Congress a representative's voting record on bills and legislation is public. These bills have themes associated with them, such as veterans' affairs, coastal monitoring, agricultural appropriations, etc. A…",
+   "summary_zh": "政治立法直接影响选民的福祉与生活。在美国国会，众议员对法案和立法的投票记录是公开的。这些法案通常与退伍军人事务、海岸监测、农业拨款等主题相关。一项……",
+   "tags": [],
+   "title": "A Needs Assessment for Measuring Geographic - Legislative Associations in the U.S. House of Representatives",
+   "title_zh": "美国众议院地理-立法关联性的需求评估",
+   "translated_from": "118666da6536",
+   "url": "https://arxiv.org/abs/2607.21502v1",
+   "venue": "arXiv cs.HC"
+  },
+  {
+   "authors": [
+    "Runze Cai",
+    "Yuxuan Huang",
+    "Lin-Ping Yuan",
+    "Kexin Xiang",
+    "David Hsu",
+    "Collier Nogues"
+   ],
+   "category": "optional",
+   "extra": {
+    "abstract_snippet": "Creative writing increasingly integrates AI assistance, yet current tools miss in-situ moments when writers draw inspiration from real-world experiences. We envision Context-aware Reality-Fiction Transformation (CRAFT), an approach for AI glasses that translates daily experiences into fiction narratives. We explored its desirability, feasibility, and potential viability through three studies. Interviews with nine writers yielded desires and three design goals: 1) augmenting in-situ perception…",
+    "arxiv_id": "2607.21394"
+   },
+   "id": "9e060c6415654c76",
+   "kind": "paper",
+   "lang": "en",
+   "published_at": "2026-07-23T14:56:51Z",
+   "score": 0.5356,
+   "section": "papers",
+   "source": "arXiv cs.HC (writing & docs)",
+   "source_id": "arxiv_hci_writing",
+   "summary": "Creative writing increasingly integrates AI assistance, yet current tools miss in-situ moments when writers draw inspiration from real-world experiences. We envision Context-aware Reality-Fiction Transformation (CRAFT), an approach for AI glasses that translates daily experiences into fiction…",
+   "summary_zh": "创意写作日益融入人工智能辅助，但现有工具往往忽略了写作者在现实生活中汲取灵感的即时时刻。我们设想了一种名为情境感知现实-虚构转换（Context-aware Reality-Fiction Transformation, CRAFT）的方法，旨在通过AI眼镜将日常体验转化为小说素材……",
+   "tags": [
+    "ai-writing",
+    "techcomm"
+   ],
+   "title": "CRAFT: Exploring Wearable Creative AI on Smart Glasses for Fiction Writing in Real-World Contexts",
+   "title_zh": "CRAFT：探索智能眼镜在现实语境中进行虚构创作的穿戴式AI应用",
+   "translated_from": "17f1fc1c4032",
+   "url": "https://arxiv.org/abs/2607.21394v1",
+   "venue": "arXiv cs.HC"
+  },
+  {
+   "authors": [
+    "Roshan Mathew",
+    "Roshan Peiris"
+   ],
+   "category": "optional",
+   "extra": {
+    "abstract_snippet": "In experiential learning environments, Deaf and hard of hearing (DHH) students often experience ``split attention,'' dividing their focus among tasks, instructors, and access providers. Augmented reality (AR) has been proposed as a means to centralize communication access within the student's field of view; however, little is known about how such systems affect the instructors, interpreters, and captioners who support access in these settings. We present a formative, expert-based evaluation of…",
+    "arxiv_id": "2607.21289"
+   },
+   "id": "9165cdbc5004b2a9",
+   "kind": "paper",
+   "lang": "en",
+   "published_at": "2026-07-23T13:10:00Z",
+   "score": 0.3392,
+   "section": "papers",
+   "source": "arXiv cs.HC (writing & docs)",
+   "source_id": "arxiv_hci_writing",
+   "summary": "In experiential learning environments, Deaf and hard of hearing (DHH) students often experience ``split attention,'' dividing their focus among tasks, instructors, and access providers. Augmented reality (AR) has been proposed as a means to centralize communication access within the student's field…",
+   "summary_zh": "在体验式学习环境中，聋哑及重听（DHH）学生常因需同时关注任务、教师和辅助提供者而产生“注意力分散”现象。增强现实（Augmented Reality, AR）被视为一种将沟通接入集中化至学生视野范围内的解决方案...",
+   "tags": [
+    "pedagogy"
+   ],
+   "title": "Reimagining the Augmented Reality Accessibility Ecosystem for Deaf Students: Service Provider Perspectives in Experiential Learning",
+   "title_zh": "重构听障学生增强现实无障碍生态：基于体验式学习的服务提供商视角",
+   "translated_from": "0c47b44a5a67",
+   "url": "https://arxiv.org/abs/2607.21289v1",
+   "venue": "arXiv cs.HC"
+  },
+  {
+   "authors": [
+    "Yunhai Wang",
+    "Kecheng Lu",
+    "Junhao Chen",
+    "Alper Sarikaya",
+    "Chenglong Wang"
+   ],
+   "category": "optional",
+   "extra": {
+    "abstract_snippet": "We present Flint, an intermediate language that enables authors to create high-quality visualizations from concise, semantics-driven specifications without explicitly configuring low-level parameters such as scales, axes, and formatting. Unlike prior systems that infer default configurations from surface-level data representations, often producing brittle choices, Flint introduces a hierarchical data semantic model that allows users to specify the meanings of data fields structurally and helps…",
+    "arxiv_id": "2607.20775"
+   },
+   "id": "6c55f12f043ac39c",
+   "kind": "paper",
+   "lang": "en",
+   "published_at": "2026-07-22T22:42:34Z",
+   "score": 0.5434,
+   "section": "papers",
+   "source": "arXiv cs.HC + cs.GR",
+   "source_id": "arxiv_datavis",
+   "summary": "We present Flint, an intermediate language that enables authors to create high-quality visualizations from concise, semantics-driven specifications without explicitly configuring low-level parameters such as scales, axes, and formatting. Unlike prior systems that infer default configurations from…",
+   "summary_zh": "我们提出了Flint，这是一种中间语言，使作者能够从简洁的、以语义为驱动的规范中创建高质量可视化效果，而无需显式配置比例尺、坐标轴和格式等底层参数。与从默认配置推断先前系统的做法不同……",
+   "tags": [
+    "systems",
+    "visualization"
+   ],
+   "title": "Flint: A Semantics-Driven Data Visualization Intermediate Language",
+   "title_zh": "Flint：一种语义驱动的数据可视化中间语言",
+   "translated_from": "89dbc8852d5f",
+   "url": "https://arxiv.org/abs/2607.20775v1",
+   "venue": "arXiv cs.HC"
+  },
+  {
+   "authors": [
+    "Eva McCord",
+    "Ernest Pedapati",
+    "Zag ElSayed"
+   ],
+   "category": "optional",
+   "extra": {
+    "abstract_snippet": "Clinical biomarker workflows in translational research settings often rely on spreadsheet-driven tracking, manual quality control (QC) reconciliation, and loosely integrated systems, resulting in limited state visibility, delayed reporting, and increased operational risk. These challenges are particularly pronounced in multi-day assays such as Luminex-based quantification of Fragile X Messenger Ribonucleoprotein (FMRP), where HIPAA-compliant data governance, deterministic workflow progression,…",
+    "arxiv_id": "2607.20382"
+   },
+   "id": "4685c66bae8e17d4",
+   "kind": "paper",
+   "lang": "en",
+   "published_at": "2026-07-22T17:11:52Z",
+   "score": 0.4938,
+   "section": "papers",
+   "source": "arXiv cs.HC (writing & docs)",
+   "source_id": "arxiv_hci_writing",
+   "summary": "Clinical biomarker workflows in translational research settings often rely on spreadsheet-driven tracking, manual quality control (QC) reconciliation, and loosely integrated systems, resulting in limited state visibility, delayed reporting, and increased operational risk. These challenges are…",
+   "summary_zh": "转化研究环境中的临床生物标志物工作流通常依赖电子表格跟踪、手动质量控制（QC）核对以及松散集成的系统，导致状态可见性有限、报告延迟以及运营风险增加。这些挑战是……",
+   "tags": [
+    "ai-writing"
+   ],
+   "title": "FMRP-LEAN: A HIPAA-Compliant AI-Augmented LIMS Architecture for End-to-End Clinical Assay Workflow Optimization",
+   "title_zh": "FMRP-LEAN：符合HIPAA规范的AI增强型LIMS架构，优化端到端临床检测工作流",
+   "translated_from": "ab7a4d69402a",
+   "url": "https://arxiv.org/abs/2607.20382v1",
+   "venue": "arXiv cs.HC"
+  },
+  {
+   "authors": [
+    "Markus Wallinger",
+    "Stephen G. Kobourov"
+   ],
+   "category": "optional",
+   "extra": {
+    "abstract_snippet": "Edge bundling reduces visual clutter by aggregating similar edges, yet practitioners lack a structured vocabulary for reasoning about the tasks that bundled visualizations support. Such a vocabulary is needed both to evaluate the general utility of bundling and to compare different bundling approaches. We address this gap by assembling a corpus of 102 papers, 49 of which contain explicit bundling tasks, spanning node-link diagrams, geographic trail sets, and parallel coordinate plots. From this…",
+    "arxiv_id": "2607.20089"
+   },
+   "id": "24f490d21175fb42",
+   "kind": "paper",
+   "lang": "en",
+   "published_at": "2026-07-22T12:40:08Z",
+   "score": 0.5264,
+   "section": "papers",
+   "source": "arXiv cs.HC + cs.GR",
+   "source_id": "arxiv_datavis",
+   "summary": "Edge bundling reduces visual clutter by aggregating similar edges, yet practitioners lack a structured vocabulary for reasoning about the tasks that bundled visualizations support. Such a vocabulary is needed both to evaluate the general utility of bundling and to compare different bundling…",
+   "summary_zh": "边缘捆绑（Edge bundling）通过聚合相似边来减少视觉杂乱，但从业者缺乏用于推理捆绑可视化所支持任务的结构性词汇表。此类词汇表对于评估捆绑技术的通用效用以及比较不同的捆绑方法至关重要。",
+   "tags": [
+    "visualization"
+   ],
+   "title": "A Task Taxonomy for Edge and Trail Bundling",
+   "title_zh": "边缘捆绑任务分类法",
+   "translated_from": "0f443a3d5504",
+   "url": "https://arxiv.org/abs/2607.20089v1",
+   "venue": "arXiv cs.HC"
+  },
+  {
+   "authors": [
+    "Yue Zhao",
+    "Hongxu Liu",
+    "Feiyu Wang",
+    "Xiaoyu Yang",
+    "Tong Ge",
+    "Zhen Yang"
+   ],
+   "category": "optional",
+   "extra": {
+    "abstract_snippet": "Multimodal large language models (MLLMs) are increasingly expected to automate visualization development by generating code directly from visual designs. However, existing evaluations mainly focus on single-chart generation and overlook coordinated multi-view interface construction, which requires joint reasoning about data semantics, view coordination, and interaction logic. Consequently, MLLM capabilities in this setting remain underexplored, and the field lacks a dedicated benchmark for…",
+    "arxiv_id": "2607.19910"
+   },
+   "id": "df7012401e39111f",
+   "kind": "paper",
+   "lang": "en",
+   "published_at": "2026-07-22T08:42:55Z",
+   "score": 0.6602,
+   "section": "papers",
+   "source": "arXiv cs.HC + cs.GR",
+   "source_id": "arxiv_datavis",
+   "summary": "Multimodal large language models (MLLMs) are increasingly expected to automate visualization development by generating code directly from visual designs. However, existing evaluations mainly focus on single-chart generation and overlook coordinated multi-view interface construction, which requires…",
+   "summary_zh": "多模态大语言模型（MLLMs）正被寄予厚望，以期通过直接从视觉设计生成代码来自动化可视化开发。然而，现有的评估主要集中于单图表生成，忽视了需要协调配合的多视图界面构建。",
+   "tags": [
+    "eval-study",
+    "ml-vis",
+    "llm",
+    "visualization"
+   ],
+   "title": "MV-Bench: Benchmarking Multimodal Large Language Models for Coordinated Multi-View Interface Construction",
+   "title_zh": "MV-Bench：评估多模态大模型构建多视图界面的能力",
+   "translated_from": "61d1a26ed99c",
+   "url": "https://arxiv.org/abs/2607.19910v1",
+   "venue": "arXiv cs.CV"
+  },
+  {
+   "authors": [
+    "Teis Arets",
+    "Giulia Perugia",
+    "Maarten Houben",
+    "Wijnand IJsselsteijn"
+   ],
+   "category": "optional",
+   "extra": {
+    "abstract_snippet": "People with dementia in residential care often experience reduced social connectedness. Person-centered care approaches foreground meaningful social interactions to support well-being, but staff and time pressures increasingly constrain opportunities for such care. Generative AI (GenAI) technologies offer possibilities for helping care professionals facilitate social connectedness, despite increasing care pressures. Yet, the meaningful integration of such technologies into the complex…",
+    "arxiv_id": "2607.19007"
+   },
+   "id": "91cd808c3605dde0",
+   "kind": "paper",
+   "lang": "en",
+   "published_at": "2026-07-21T11:44:43Z",
+   "score": 0.452,
+   "section": "papers",
+   "source": "arXiv cs.HC (writing & docs)",
+   "source_id": "arxiv_hci_writing",
+   "summary": "People with dementia in residential care often experience reduced social connectedness. Person-centered care approaches foreground meaningful social interactions to support well-being, but staff and time pressures increasingly constrain opportunities for such care. Generative AI (GenAI)…",
+   "summary_zh": "居住在养老机构的失智症患者常面临社会连接缺失的问题。以人为本的照护模式强调通过有意义的社交互动来提升福祉，但日益严重的人员与时间压力正不断压缩此类照护的实施空间。生成式人工智能（Generative AI）...",
+   "tags": [
+    "ai-writing"
+   ],
+   "title": "Caring Over Computing: An Ethical and Sociotechnical Perspective on Generative AI for Social Connectedness in Dementia Care",
+   "title_zh": "关怀胜于计算：生成式AI如何重塑失智症照护中的社会连接",
+   "translated_from": "9ce56eea3575",
+   "url": "https://arxiv.org/abs/2607.19007v1",
+   "venue": "arXiv cs.HC"
+  },
+  {
+   "authors": [
+    "Julián Méndez",
+    "Lukas Gerlach",
+    "Tobias Wieland",
+    "Alex Ivliev",
+    "Markus Krötzsch",
+    "Raimund Dachselt"
+   ],
+   "category": "optional",
+   "extra": {
+    "abstract_snippet": "Nemo Explain Visualizer (nev) is an interactive visual query tracer and builder for Nemo, a powerful Datalog reasoner with extended features. Our tools were developed with and for expert users. However, considering the lack of resources to learn Datalog and similar declarative logic programming languages, we conducted a qualitative user study to assess how our tools might help students. The study, interviewing 14 participants with varying levels of involvement with the content of a university…",
+    "arxiv_id": "2607.18864"
+   },
+   "id": "8e43f335c36784c4",
+   "kind": "paper",
+   "lang": "en",
+   "published_at": "2026-07-21T08:55:39Z",
+   "score": 0.4487,
+   "section": "papers",
+   "source": "arXiv cs.HC (writing & docs)",
+   "source_id": "arxiv_hci_writing",
+   "summary": "Nemo Explain Visualizer (nev) is an interactive visual query tracer and builder for Nemo, a powerful Datalog reasoner with extended features. Our tools were developed with and for expert users. However, considering the lack of resources to learn Datalog and similar declarative logic programming…",
+   "summary_zh": "Nemo Explain Visualizer (nev) 是一款针对功能强大的 Datalog 推理引擎 Nemo 设计的交互式可视化查询追踪器和构建器。该工具最初是为专家用户开发并供其使用的。然而，鉴于目前缺乏学习 Datalog 及类似声明式逻辑编程语言的资源...",
+   "tags": [
+    "ai-writing"
+   ],
+   "title": "Evaluating a Visual Query Tracer and Builder for Learning Declarative Logic Programming",
+   "title_zh": "评估可视化查询追踪器与构建器在声明式逻辑编程学习中的应用",
+   "translated_from": "f21bdb4bbc8f",
+   "url": "https://arxiv.org/abs/2607.18864v1",
+   "venue": "arXiv cs.HC"
+  }
+ ],
  "meta": {
-  "count": 0,
-  "generated_at": "2026-07-26T15:19:04Z",
+  "count": 10,
+  "generated_at": "2026-07-26T18:30:14Z",
   "kind": "papers",
   "section": "papers",
   "sources": [
    {
     "category": "optional",
-    "count": 0,
-    "error": "HTTPSConnectionPool(host='export.arxiv.org', port=443): Max retries exceeded with url: /api/query?search_query=cat%3Acs.HC+OR+cat%3Acs.GR&sortBy=submittedDate&sortOrder=descending&max_results=60 (Caus",
+    "count": 4,
+    "error": null,
     "full_text_count": 0,
     "id": "arxiv_datavis",
     "name": "arXiv cs.HC + cs.GR",
-    "ok": false,
+    "ok": true,
     "section": "papers",
     "skip_reason": null,
     "type": "arxiv"
@@ -45,7 +363,7 @@
    {
     "category": "optional",
     "count": 0,
-    "error": "429 Client Error: Too Many Requests for url: https://api.crossref.org/works?filter=issn%3A1050-6519%2Cfrom-created-date%3A2026-06-28&rows=12&sort=created&order=desc",
+    "error": "429 Client Error: Too Many Requests for url: https://api.crossref.org/works?filter=issn%3A0361-1434%2Cfrom-created-date%3A2026-06-28&rows=12&sort=created&order=desc",
     "full_text_count": 0,
     "id": "crossref_techcomm_journals",
     "name": "TechComm journals (CrossRef)",
@@ -68,12 +386,12 @@
    },
    {
     "category": "optional",
-    "count": 0,
-    "error": "429 Client Error: Unknown Error for url: https://export.arxiv.org/api/query?search_query=cat%3Acs.HC&sortBy=submittedDate&sortOrder=descending&max_results=40",
+    "count": 6,
+    "error": null,
     "full_text_count": 0,
     "id": "arxiv_hci_writing",
     "name": "arXiv cs.HC (writing & docs)",
-    "ok": false,
+    "ok": true,
     "section": "papers",
     "skip_reason": null,
     "type": "arxiv"

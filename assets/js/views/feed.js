@@ -6,7 +6,9 @@
 
 import { renderAnnotationsIn } from "../annotate.js";
 import { addFavorite, favoriteIdSet, removeFavorite } from "../annodb.js";
-import { filterItemsForContentLang } from "../content_lang.js";
+import {
+  filterItemsForContentLang, localizedItem, searchableText,
+} from "../content_lang.js";
 import { clear, el, safeHref } from "../dom.js";
 import { fmtDate, fmtDateTime, fmtRelative, t } from "../i18n.js";
 import { get, prefs } from "../store.js";
@@ -41,6 +43,10 @@ export async function toggleFavorite(item, sectionId, favs, btn) {
         title: item.title, url: item.url, source: item.source,
         published_at: item.published_at, summary: item.summary,
         kind: item.kind, venue: item.venue || null,
+        // keep the translation in the snapshot: favorites outlive the rolling
+        // feed window, so re-deriving it later is impossible
+        title_zh: item.title_zh || null, summary_zh: item.summary_zh || null,
+        lang: item.lang || "en",
       },
       createdAt: new Date().toISOString(),
       schema: 1,
@@ -71,10 +77,11 @@ export function itemCard(item, sectionId, opts = {}) {
   const citations = item.extra?.citations;
   const isNew = opts.newSince && item.published_at > opts.newSince;
   const starred = opts.favs?.has(item.id);
+  const shown = localizedItem(item);
   return el("article", {
-    class: `item kind-${item.kind}`,
+    class: `item kind-${item.kind}${shown.translated ? " is-translated" : ""}`,
     dataset: { itemId: item.id, sectionId },
-    lang: item.lang === "zh" ? "zh-CN" : undefined,
+    lang: (item.lang === "zh" || shown.translated) ? "zh-CN" : undefined,
   },
     el("div", { class: "item-meta" },
       el("span", { class: "item-source" }, item.source),
@@ -83,6 +90,10 @@ export function itemCard(item, sectionId, opts = {}) {
         title: fmtDateTime(item.published_at, { year: "numeric" }),
       }, fmtRelative(item.published_at)),
       isNew ? el("span", { class: "new-badge" }, t("feed.newBadge")) : null,
+      shown.translated
+        ? el("span", { class: "translated-badge", title: t("feed.translatedHint") },
+            t("feed.translated"))
+        : null,
       item.full_text_available
         ? el("span", { class: "full-text-badge" }, t("feed.fullTextAvailable"))
         : null,
@@ -104,15 +115,18 @@ export function itemCard(item, sectionId, opts = {}) {
       el("a", {
         ...itemLinkAttrs(item, sectionId),
         "data-annotatable": "",
-      }, item.title),
+      }, shown.title),
     ),
+    shown.originalTitle
+      ? el("p", { class: "item-title-original", lang: "en" }, shown.originalTitle)
+      : null,
     isPaper && (item.authors?.length || item.venue)
       ? el("p", { class: "item-byline" },
           (item.authors || []).join(", "),
           item.venue ? ` · ${item.venue}` : "")
       : null,
-    item.summary
-      ? el("p", { class: "item-summary", "data-annotatable": "" }, item.summary)
+    shown.summary
+      ? el("p", { class: "item-summary", "data-annotatable": "" }, shown.summary)
       : null,
     (item.tags?.length || item.extra?.also_in?.length || item.full_text_available)
       ? el("div", { class: "item-tags" },
@@ -307,7 +321,7 @@ export async function render(container, sectionId) {
     const q = state.q.trim().toLowerCase();
     const cutoff = state.hours ? Date.now() - state.hours * 3600_000 : 0;
     const visible = items.filter((item) =>
-      (!q || `${item.title} ${item.summary} ${item.source}`.toLowerCase().includes(q))
+      (!q || searchableText(item).includes(q))
       && (!state.source || item.source === state.source)
       && (!state.tag || (item.tags || []).includes(state.tag))
       && (!cutoff || new Date(item.published_at).getTime() >= cutoff));

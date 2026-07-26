@@ -16,6 +16,8 @@ const {
   filterItemsForContentLang,
   localizedApropos,
   localizedInsights,
+  localizedItem,
+  searchableText,
 } = await import("../assets/js/content_lang.js");
 
 const items = [
@@ -34,6 +36,44 @@ setLang("zh", { persist: false });
 if (contentLang() !== "zh") throw new Error("expected Chinese content lang");
 if (filterItemsForContentLang(items).map((i) => i.id).join(",") !== "zh") {
   throw new Error("Chinese mode should show only Chinese items");
+}
+
+// ---- machine-translated foreign items ----
+const translated = {
+  id: "t", lang: "en",
+  title: "Europe wildfires: 300,000 flee", summary: "Firefighters battle blazes.",
+  title_zh: "欧洲野火：30 万人撤离", summary_zh: "消防员奋力扑救。",
+};
+const mixed = [{ id: "en", lang: "en", title: "Plain" }, translated];
+
+setLang("zh", { persist: false });
+if (filterItemsForContentLang(mixed).map((i) => i.id).join(",") !== "t") {
+  throw new Error("Chinese mode should show translated foreign items, not untranslated ones");
+}
+let shown = localizedItem(translated);
+if (shown.title !== "欧洲野火：30 万人撤离" || shown.summary !== "消防员奋力扑救。") {
+  throw new Error("Chinese mode should render the translation");
+}
+if (shown.originalTitle !== "Europe wildfires: 300,000 flee" || !shown.translated) {
+  throw new Error("Chinese mode should keep the original title for cross-checking");
+}
+if (!searchableText(translated).includes("wildfires")
+    || !searchableText(translated).includes("野火")) {
+  throw new Error("search should match either language once a translation exists");
+}
+
+setLang("en", { persist: false });
+if (filterItemsForContentLang(mixed).map((i) => i.id).join(",") !== "en,t") {
+  throw new Error("English mode should still show both English-language items");
+}
+shown = localizedItem(translated);
+if (shown.title !== "Europe wildfires: 300,000 flee" || shown.translated
+    || shown.originalTitle !== null) {
+  throw new Error("English mode should render the original, with no subtitle");
+}
+setLang("zh", { persist: false });
+if (localizedItem({ lang: "en", title: "No translation" }).title !== "No translation") {
+  throw new Error("an untranslated item must still render its original text");
 }
 
 const insights = {

@@ -11,7 +11,9 @@ from typing import Mapping
 
 import requests
 
-from .llm import extract_json, post_chat, resolve_endpoint, resolve_extra_body
+from .llm import (
+    extract_json, post_chat, resolve_endpoint, resolve_extra_body, resolve_timeout,
+)
 
 MAX_NEWS_ITEMS = 20
 MAX_PAPER_ITEMS = 10
@@ -92,6 +94,7 @@ def _summarize_lang(payloads: dict[str, dict], target_lang: str, base_url: str,
                   "__LANGUAGE__", LANG_NAMES[target_lang])},
              {"role": "user", "content": _prompt_for_lang(payloads, target_lang)}],
             session, json_mode=True, extra_body=resolve_extra_body(env),
+            timeout=resolve_timeout(env),
         )
         result = extract_json(content)
         if not all(k in result for k in RESPONSE_KEYS):

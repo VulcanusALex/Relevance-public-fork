@@ -8,9 +8,13 @@
     "en",
     "zh"
   ],
-  "default_language": "en",
+  "default_language": "zh",
   "theme": "the-type",
-  "timezone": "America/Chicago",
+  "timezone": "Europe/Rome",
+  "translate": {
+    "enabled": true,
+    "max_items": 40
+  },
   "windows": {
     "news_hours": 24,
     "papers_days": 7,

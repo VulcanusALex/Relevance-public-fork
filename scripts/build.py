@@ -39,6 +39,7 @@ from newsdash.scoring import apply_tags, score_item
 from newsdash.status import StatusAccumulator
 from newsdash.summarize import summarize
 from newsdash.threads import generate_threads
+from newsdash.translate import build_cache, translate_items
 from newsdash.todays_image import caption_todays_image, find_todays_image
 
 FUTURE_SLACK_SECONDS = 2 * 3600  # tolerate slightly future-dated feed items
@@ -84,6 +85,26 @@ def load_previous_archive(out_dir: Path, passphrase: str | None) -> list[dict]:
             return payload.get("items", [])
     except (crypto.DecryptError, ValueError, KeyError) as exc:
         print(f"[archive] previous archive unreadable ({type(exc).__name__}); starting fresh")
+    return []
+
+
+def load_previous_items(out_dir: Path, section: str, passphrase: str | None) -> list[dict]:
+    """This section's items from the last build, for the translation cache.
+
+    Must be called before the section is rewritten. Mirrors
+    load_previous_archive: an unreadable or wrong-passphrase payload is not an
+    error, it just means every item looks new and gets re-translated.
+    """
+    plain = out_dir / f"{section}.json"
+    enc = out_dir / f"{section}.enc.json"
+    try:
+        if plain.exists():
+            return read_json(plain).get("items", [])
+        if enc.exists() and passphrase:
+            return crypto.decrypt_json(read_json(enc), passphrase, section).get("items", [])
+    except (crypto.DecryptError, ValueError, KeyError) as exc:
+        print(f"[translate:{section}] previous payload unreadable "
+              f"({type(exc).__name__}); translating from scratch")
     return []
 
 
@@ -219,6 +240,18 @@ def main(argv=None) -> None:
             "check": crypto.make_check_block(key, salt),
         }
 
+    # One translation budget shared by every section this build (highest-
+    # scoring items first within each). Never runs during --smoke.
+    #
+    # Each section gets an equal share of what is left rather than the budget
+    # being handed out first-come-first-served: news runs first and, with a
+    # 24h window against papers' 7d one, would otherwise swallow the whole
+    # budget and leave the papers tab empty in Chinese mode. Whatever a
+    # section does not spend rolls forward to the next one.
+    translate_budget = (cfg.site.translate.max_items
+                        if cfg.site.translate.enabled and not args.smoke else 0)
+    sections_awaiting_translation = len(cfg.sections)
+
     payloads: dict[str, dict] = {}
     section_categories: dict[str, str] = {}
     manifest_sections: list[dict] = []
@@ -279,6 +312,20 @@ def main(argv=None) -> None:
             count = len(items)
         else:  # pragma: no cover — SECTION_KINDS covers v0.1 sections
             continue
+
+        # Translate before writing, and read the previous payload before it is
+        # overwritten: an unchanged item reuses its stored Chinese rather than
+        # paying for it again every two hours.
+        if translate_budget > 0 and sec_status != "not_configured":
+            share = (translate_budget if sections_awaiting_translation <= 1
+                     else max(1, translate_budget // sections_awaiting_translation))
+            translate_budget -= translate_items(
+                payloads[section]["items"], env,
+                max_items=share,
+                cache=build_cache(load_previous_items(out_dir, section, passphrase)),
+                label=f":{section}",
+            )
+        sections_awaiting_translation -= 1
 
         plain_file = out_dir / f"{section}.json"
         enc_file = out_dir / f"{section}.enc.json"
@@ -500,6 +547,12 @@ def main(argv=None) -> None:
     manifest["ai_summary"] = {
         "enabled": bool(env.get("LLM_API_KEY", "").strip())
         and env.get("LLM_SUMMARY_ENABLED") != "0"
+    }
+    manifest["translate"] = {
+        "enabled": cfg.site.translate.enabled
+        and bool(env.get("LLM_API_KEY", "").strip())
+        and env.get("LLM_TRANSLATE_ENABLED") != "0",
+        "target": "zh",
     }
     write_json(out_dir / "manifest.json", manifest)
     print(f"[manifest] status={overall} build_id={build_id}")

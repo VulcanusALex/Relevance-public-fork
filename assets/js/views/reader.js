@@ -3,7 +3,7 @@
 // through textContent, never as HTML.
 
 import { renderAnnotationsIn } from "../annotate.js";
-import { itemMatchesContentLang } from "../content_lang.js";
+import { itemMatchesContentLang, localizedItem } from "../content_lang.js";
 import { loadArticle } from "../data.js";
 import { clear, el, safeHref } from "../dom.js";
 import { fmtDateTime, fmtRelative, t } from "../i18n.js";
@@ -29,8 +29,9 @@ function paragraphs(text) {
 }
 
 function readerShell(item, body) {
+  const shown = localizedItem(item);
   return el("article", {
-    class: `reader-article kind-${item.kind}`,
+    class: `reader-article kind-${item.kind}${shown.translated ? " is-translated" : ""}`,
     dataset: { itemId: item.id, sectionId: item.section },
     lang: item.lang === "zh" ? "zh-CN" : undefined,
   },
@@ -43,9 +44,14 @@ function readerShell(item, body) {
       }, fmtRelative(item.published_at)),
       el("span", { class: "full-text-badge" }, t("feed.fullTextAvailable")),
     ),
-    el("h1", { class: "reader-title", "data-annotatable": "" }, item.title),
-    item.summary
-      ? el("p", { class: "reader-summary", "data-annotatable": "" }, item.summary)
+    el("h1", { class: "reader-title", "data-annotatable": "" }, shown.title),
+    // Only the title and summary are translated — the article body below is
+    // always the original text (see scripts/newsdash/translate.py).
+    shown.originalTitle
+      ? el("p", { class: "item-title-original", lang: "en" }, shown.originalTitle)
+      : null,
+    shown.summary
+      ? el("p", { class: "reader-summary", "data-annotatable": "" }, shown.summary)
       : null,
     el("p", { class: "reader-actions" },
       el("a", {

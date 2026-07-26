@@ -34,6 +34,7 @@ what's wrong.
 | `ranking.*` | object | Homepage "Highlights" variety knobs — see §2a |
 | `sections` | array | Friendly bilingual nav-tab labels + ordering for custom sections — see §2b |
 | `threads.*` | object | "Threads · 线索" AI keyword-aggregation block (replaces Highlights when live) — see §2c |
+| `translate.*` | object | Chinese translation of foreign-language items — see §2d |
 
 ### 2a. `ranking` — the homepage Highlights block
 
@@ -100,6 +101,37 @@ an optional per-thread event timeline. There is no new config knob for
 either: both ride the existing `threads.enabled` switch. See
 `docs/DATA_CONTRACT.md`'s `threads.json` section for the exact payload shape
 and the public/private scope split.
+
+### 2d. `translate` — Chinese translation of foreign-language items
+
+```json
+"translate": { "enabled": true, "max_items": 40 }
+```
+
+| Key | Values | Default | Effect |
+|---|---|---|---|
+| `translate.enabled` | boolean | `false` | Produce `title_zh` / `summary_zh` for items whose `lang` is not `"zh"`. Needs `LLM_API_KEY` (§4a) like every other AI bolt-on, never runs under `--smoke`; Variable `LLM_TRANSLATE_ENABLED=0` is the emergency stop |
+| `translate.max_items` | integer, `1`–`200` | `40` | How many items **one build** may translate, shared across every section and split evenly between them (news, on a 24h window, would otherwise swallow the whole budget first-come-first-served and leave the papers tab empty in Chinese mode); an unspent share rolls forward. The overflow is dropped lowest-`score`-first and logged — never silently truncated |
+
+Translation is the only enrichment whose cost scales with item count (every
+other one is a call or two per build), so it carries three cost controls:
+
+1. **Cache.** Each build reads the previous `news.json` / `papers.json` first;
+   an item whose `title`+`summary` fingerprint (`translated_from`) is unchanged
+   reuses its stored Chinese without an HTTP call. With a 24h window and a
+   2-hourly cron, the steady state is a handful of new items per build.
+2. **Budget.** `max_items` above.
+3. **Separate model.** Variables `LLM_TRANSLATE_MODEL` and
+   `LLM_TRANSLATE_EXTRA_BODY` let a cheap fast model do the bulk translation
+   while a stronger model still writes the daily brief (§4a). This is needed
+   in practice: some reasoning models reject `enable_thinking: false` and burn
+   ~90% of their output budget on hidden reasoning, once per batch.
+
+Only titles and summaries are translated — a full-text article body in the
+reader is always the original. Frontend behaviour: in Chinese mode a
+translated foreign item appears in the feed (an untranslated one stays
+hidden), the card gets a `译` badge, the original headline is kept as a small
+subtitle, and search matches either language.
 
 ## 3. `config/sources.json`
 
@@ -313,8 +345,10 @@ never fires on a BBC story.
 | `<ID>_ENABLED` | Variable | `0` = emergency stop for source `<id>` |
 | `RSS_MAX_FEEDS` | Variable | OPML expansion cap |
 | `LLM_BASE_URL` / `LLM_MODEL` | Variable | AI endpoint + model (§4a) |
+| `LLM_TIMEOUT` | Variable | Read timeout in seconds for one LLM call (default `60`, capped at `900`). Shared/queued inference endpoints — and reasoning models that think before emitting anything — routinely exceed a minute; a timeout makes the whole block vanish silently, so raise this rather than losing the feature |
+| `LLM_TRANSLATE_MODEL` / `LLM_TRANSLATE_EXTRA_BODY` | Variable | Model + request-body patch used for translation only; falls back to `LLM_MODEL` / `LLM_EXTRA_BODY` (§2d) |
 | `LLM_EXTRA_BODY` | Variable | provider-specific request-body JSON, e.g. disable DeepSeek thinking mode (§4a) |
-| `LLM_SUMMARY_ENABLED` / `TODAYS_IMAGE_ENABLED` / `APROPOS_OF_NOTHING_ENABLED` / `LLM_THREADS_ENABLED` | Variable | `0` = emergency stop for an AI feature |
+| `LLM_SUMMARY_ENABLED` / `TODAYS_IMAGE_ENABLED` / `APROPOS_OF_NOTHING_ENABLED` / `LLM_THREADS_ENABLED` / `LLM_TRANSLATE_ENABLED` | Variable | `0` = emergency stop for an AI feature |
 
 ## 7. "I want to change X" quick table
 
@@ -323,6 +357,8 @@ never fires on a BBC story.
 | Slow down / speed up scheduled updates | Variable `NEWSDASH_UPDATE_FREQ` = `2h` (default) / `3x` / `daily` (§6) — no code edit needed |
 | Change the *exact* cron times | `update.yml` schedule block (advanced; the Variable picks which cron runs) |
 | Longer news window | `site.json → windows.news_hours` |
+| Toggle Chinese translation | `site.json → translate.enabled`, or Variable `LLM_TRANSLATE_ENABLED=0` (§2d) |
+| Translation too slow / too costly | Lower `site.json → translate.max_items`, or point `LLM_TRANSLATE_MODEL` at a cheaper model (§2d) |
 | Deeper paper lookback | `windows.papers_days` |
 | Keep archive longer | `windows.archive_days` |
 | Mute one preset feed | `sources.json`: `{ "id": "...", "enabled": false }` |

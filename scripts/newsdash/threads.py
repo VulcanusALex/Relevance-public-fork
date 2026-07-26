@@ -30,7 +30,9 @@ from typing import Mapping
 import jsonschema
 import requests
 
-from .llm import extract_json, post_chat, resolve_endpoint, resolve_extra_body
+from .llm import (
+    extract_json, post_chat, resolve_endpoint, resolve_extra_body, resolve_timeout,
+)
 from .models import clip, strip_html
 
 # Input caps (per bilingual call). News/papers are capped separately for the
@@ -430,6 +432,7 @@ def generate_threads(payloads: dict[str, dict], env: Mapping[str, str],
              {"role": "user", "content": _prompt_lines(items)}],
             session, json_mode=True, max_tokens=THREADS_MAX_TOKENS,
             extra_body=resolve_extra_body(env),
+            timeout=resolve_timeout(env),
         )
         data = extract_json(content)
     except Exception as exc:  # noqa: BLE001 — enrichment must not fail builds

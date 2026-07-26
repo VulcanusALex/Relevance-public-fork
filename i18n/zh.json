@@ -157,7 +157,9 @@
     "newBadge": "新",
     "allTags": "全部标签",
     "fullTextAvailable": "可阅读全文",
-    "original": "原文"
+    "original": "原文",
+    "translated": "译",
+    "translatedHint": "标题与摘要由机器翻译为中文，点开链接仍是原文。"
   },
   "reader": {
     "back": "返回列表",

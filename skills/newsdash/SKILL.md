@@ -38,10 +38,18 @@ in this order (one topic at a time, don't dump a questionnaire):
    Either way the repo stays public and privacy comes from encryption —
    "a private site is an encrypted public site."
 2. **Language, theme, timezone, title** (`the-type` / `papermod` / `blowfish`; IANA timezone).
-3. **Open packs** — `ai-news`, `general-news` — plus any custom RSS/blog feeds.
+3. **Open packs** — `ai-news`, `general-news`, `zh-news`, `zh-tech` — plus any
+   custom RSS/blog feeds. A Chinese-reading user usually wants `zh-news` +
+   `zh-tech`; every source in those packs declares `lang: "zh"` so item
+   language is forced rather than detected.
 4. **Academic fields** — map to `academic-datavis` / `academic-techcomm`, or
    craft new sources for other fields: arXiv category queries (`cat:cs.CL`),
    CrossRef ISSN tracking for journals. Add their interest keywords.
+5. **Chinese translation** — if they read in Chinese but want foreign sources
+   too, set `site.translate.enabled` and walk them through `LLM_API_KEY` plus
+   (usually) a cheaper `LLM_TRANSLATE_MODEL`. Do not turn it on without an
+   LLM key: it degrades to a no-op and the feed looks empty in Chinese mode.
+   See CONFIG_REFERENCE §2d.
 
 Then apply it via ONE of:
 

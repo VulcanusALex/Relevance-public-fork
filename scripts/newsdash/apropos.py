@@ -20,7 +20,9 @@ import requests
 from dateutil import parser as dateparser
 
 from .http import get
-from .llm import extract_json, post_chat, resolve_endpoint, resolve_extra_body
+from .llm import (
+    extract_json, post_chat, resolve_endpoint, resolve_extra_body, resolve_timeout,
+)
 from .models import clip, iso_utc, strip_html
 from .summarize import _item_lines
 
@@ -87,7 +89,8 @@ def _llm_json(label: str, base_url: str, api_key: str, model: str,
         try:
             content = post_chat(
                 base_url, api_key, model, messages, session, json_mode=True,
-                extra_body=resolve_extra_body(env))
+                extra_body=resolve_extra_body(env),
+                timeout=resolve_timeout(env))
             result = extract_json(content)
             if not isinstance(result, dict):
                 raise ValueError("json root was not an object")

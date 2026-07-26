@@ -37,6 +37,7 @@
 - **AI 摘要（需要 LLM API Key）：** 用 LLM 按你的兴趣给新闻打分，在首页生成总摘要，并在页末加入一张离题新闻卡片。
 - **线索 · Threads（需要 LLM API Key）：** 每天由 LLM 挑出 5–6 个多个信源共同触及的关键词，双语呈现，每条都附逐信源的角度、直接链回原始条目，配一个收敛度图标与一句「为何是现在」的说明。兼容任何 OpenAI 协议端点（DeepSeek、OpenAI、OpenRouter、Ollama……），未配置 LLM Key 时优雅回退到经典的 Highlights 区块。
 - **今日一图（需要 LLM API Key 与 Smithsonian API Key）：** 让 LLM 根据当天收集到的信源生成关键词，再到 [Smithsonian Open Access](https://www.si.edu/openaccess) 检索一张与当日主题相符的图片。
+- **外文条目中文化（需要 LLM API Key）：** 把 `lang != "zh"` 的条目的标题与摘要译成中文，界面切到中文时直接读译文，卡片带 `译` 角标、保留原标题小字，中英文都能搜到。三重成本控制：按条目指纹缓存（没变就不重译）、每次构建的条数预算、以及可以为翻译单独指定一个便宜快模型（`LLM_TRANSLATE_MODEL`）。默认关闭，见 [配置指南](docs/CONFIG_REFERENCE.zh.md) §2d。
 - **私密模式：** "私密"在这里有两层含义：完整私密模式与私密可见性。前者是指你部署的整个网页都被加密（[见下文说明](#私密模式及其管理)），需要口令才能访问；私密可见性则是指部分信息只对你自己可见，比如收藏、高亮与笔记。因此，设置一个口令是必要的。
 - **收藏、批注与笔记：** 你也可以高亮收集到的文字，这些内容存放在你本地的浏览器存储中，只有你能看到，且需要设置口令才能读取。
 - **主题：** 三套主题，各自改编自知名的开源设计——`the-type`（字砌，排版优先的衬线，功能最完整；灵感来自 [The Type](https://www.thetype.com/)）、`papermod`（纸墨，简洁的系统无衬线卡片；改编自 [hugo-PaperMod](https://github.com/adityatelange/hugo-PaperMod)）、`blowfish`（河豚，低调紫色；改编自 [Blowfish](https://github.com/nunocoracao/blowfish)）。三套主题都带有平滑的错落淡入过渡，以及随滚动渐显的整幅模糊吸顶页头。每套主题都配有专门设计的深色版本——默认跟随系统，可在设置中切换 浅色/深色/自动，页头也有 ☀/☾ 切换按钮。

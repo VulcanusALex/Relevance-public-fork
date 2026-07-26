@@ -91,3 +91,22 @@ def test_post_chat_extra_body_none_behaves_as_before():
         "messages": [{"role": "user", "content": "hi"}],
         "max_tokens": 2000,
     }
+
+
+def test_timeout_defaults_when_unset():
+    from newsdash.llm import LLM_TIMEOUT, resolve_timeout
+    assert resolve_timeout({}) == LLM_TIMEOUT
+    assert resolve_timeout({"LLM_TIMEOUT": "  "}) == LLM_TIMEOUT
+
+
+def test_timeout_reads_the_variable():
+    from newsdash.llm import resolve_timeout
+    assert resolve_timeout({"LLM_TIMEOUT": "300"}) == 300
+
+
+def test_timeout_is_clamped_and_survives_garbage():
+    from newsdash.llm import LLM_TIMEOUT, MAX_LLM_TIMEOUT, resolve_timeout
+    assert resolve_timeout({"LLM_TIMEOUT": "99999"}) == MAX_LLM_TIMEOUT
+    assert resolve_timeout({"LLM_TIMEOUT": "0"}) == 1
+    # a broken Variable must never be why a scheduled build dies
+    assert resolve_timeout({"LLM_TIMEOUT": "five minutes"}) == LLM_TIMEOUT

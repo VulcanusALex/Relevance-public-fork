@@ -4,7 +4,9 @@
 
 import { renderAnnotationsIn } from "../annotate.js";
 import { favoriteIdSet } from "../annodb.js";
-import { filterItemsForContentLang, localizedApropos, localizedInsights } from "../content_lang.js";
+import {
+  filterItemsForContentLang, localizedApropos, localizedInsights, localizedItem,
+} from "../content_lang.js";
 import { clear, el, safeHref } from "../dom.js";
 import { fmtDate, fmtDateTime, fmtRelative, getLang, t } from "../i18n.js";
 import { get } from "../store.js";
@@ -533,10 +535,11 @@ function heroGrid() {
 
 function featuredArticleCard(item, favs) {
   const starred = favs?.has(item.id);
+  const shown = localizedItem(item);
   return el("article", {
-    class: `item featured-article kind-${item.kind}`,
+    class: `item featured-article kind-${item.kind}${shown.translated ? " is-translated" : ""}`,
     dataset: { itemId: item.id, sectionId: "news" },
-    lang: item.lang === "zh" ? "zh-CN" : undefined,
+    lang: (item.lang === "zh" || shown.translated) ? "zh-CN" : undefined,
   },
     el("div", { class: "item-meta" },
       el("span", { class: "featured-label" }, t("today.featured")),
@@ -563,9 +566,12 @@ function featuredArticleCard(item, favs) {
       el("a", {
         ...itemLinkAttrs(item, "news"),
         "data-annotatable": "",
-      }, item.title),
+      }, shown.title),
     ),
-    item.summary ? el("p", { class: "item-summary", "data-annotatable": "" }, item.summary) : null,
+    shown.originalTitle
+      ? el("p", { class: "item-title-original", lang: "en" }, shown.originalTitle)
+      : null,
+    shown.summary ? el("p", { class: "item-summary", "data-annotatable": "" }, shown.summary) : null,
     item.full_text_available
       ? el("div", { class: "item-tags" },
           el("a", {

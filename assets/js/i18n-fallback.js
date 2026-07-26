@@ -164,7 +164,9 @@ export const FALLBACK_EN = {
     "newBadge": "NEW",
     "allTags": "All tags",
     "fullTextAvailable": "Full Text Available",
-    "original": "Original"
+    "original": "Original",
+    "translated": "ZH",
+    "translatedHint": "Title and summary machine-translated into Chinese; the linked article is the original."
   },
   "reader": {
     "back": "Back to feed",

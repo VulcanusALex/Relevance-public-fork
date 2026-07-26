@@ -2,6 +2,8 @@
   "$schema": "./schema/sources.schema.json",
   "schema_version": 1,
   "presets": [
+    "zh-news",
+    "zh-tech",
     "ai-news",
     "general-news",
     "academic-datavis",

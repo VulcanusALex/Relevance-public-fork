@@ -606,3 +606,105 @@ def test_threads_http_error_leaves_no_file_and_clears_stale(tmp_path, monkeypatc
     assert manifest["threads_file"] is None
     assert manifest["threads_private_file"] is None
     assert not (out / "threads.json").exists(), "stale threads.json must be swept"
+
+
+def translate_completion(entries):
+    return {"choices": [{"message": {"content": json.dumps({"items": entries})}}]}
+
+
+def zh_site(**extra):
+    return {"schema_version": 1, "title": "T", "visibility": "public",
+            "languages": ["en", "zh"], "default_language": "zh",
+            "theme": "blowfish", "timezone": "UTC",
+            "threads": {"enabled": False}, **extra}
+
+
+@responses.activate
+def test_translate_writes_zh_fields_and_manifest_flag(tmp_path, monkeypatch, make_repo):
+    monkeypatch.setenv("LLM_API_KEY", "sk-test")
+    monkeypatch.setenv("LLM_SUMMARY_ENABLED", "0")
+    monkeypatch.setenv("APROPOS_OF_NOTHING_ENABLED", "0")
+    monkeypatch.delenv("NEWSDASH_PASSPHRASE", raising=False)
+    responses.get("https://a.example/feed.xml",
+                  body=simple_rss("English story", "https://a.example/en"))
+    responses.post(CHAT_URL, json=translate_completion(
+        [{"i": 0, "title": "英文报道", "summary": "中文摘要"}]))
+
+    root = make_repo(
+        site=zh_site(translate={"enabled": True, "max_items": 10}),
+        sources={"schema_version": 1, "presets": [], "sources": [
+            {"id": "en_feed", "type": "rss", "section": "news",
+             "name": "A", "url": "https://a.example/feed.xml", "lang": "en"},
+        ]},
+    )
+    out = tmp_path / "d"
+    build_mod.main(["--output-dir", str(out), "--repo-root", str(root)])
+
+    item = read(out / "news.json")["items"][0]
+    assert item["title_zh"] == "英文报道"
+    assert item["summary_zh"] == "中文摘要"
+    assert item["translated_from"]
+    assert read(out / "manifest.json")["translate"] == {"enabled": True, "target": "zh"}
+    # the archive carries the translation forward, so starred/old items keep it
+    assert read(out / "archive.json")["items"][0]["title_zh"] == "英文报道"
+
+
+@responses.activate
+def test_translate_reuses_previous_build_without_calling_again(tmp_path, monkeypatch, make_repo):
+    monkeypatch.setenv("LLM_API_KEY", "sk-test")
+    monkeypatch.setenv("LLM_SUMMARY_ENABLED", "0")
+    monkeypatch.setenv("APROPOS_OF_NOTHING_ENABLED", "0")
+    monkeypatch.delenv("NEWSDASH_PASSPHRASE", raising=False)
+    for _ in range(2):
+        responses.get("https://a.example/feed.xml",
+                      body=simple_rss("English story", "https://a.example/en"))
+    responses.post(CHAT_URL, json=translate_completion(
+        [{"i": 0, "title": "英文报道", "summary": "中文摘要"}]))
+
+    root = make_repo(
+        site=zh_site(translate={"enabled": True, "max_items": 10}),
+        sources={"schema_version": 1, "presets": [], "sources": [
+            {"id": "en_feed", "type": "rss", "section": "news",
+             "name": "A", "url": "https://a.example/feed.xml", "lang": "en"},
+        ]},
+    )
+    out = tmp_path / "d"
+    build_mod.main(["--output-dir", str(out), "--repo-root", str(root)])
+    build_mod.main(["--output-dir", str(out), "--repo-root", str(root)])
+
+    chat_calls = [c for c in responses.calls if c.request.url == CHAT_URL]
+    assert len(chat_calls) == 1, "the second build must reuse the cached translation"
+    assert read(out / "news.json")["items"][0]["title_zh"] == "英文报道"
+
+
+@responses.activate
+def test_translate_budget_is_split_between_sections(tmp_path, monkeypatch, make_repo):
+    # news runs first on a 24h window; without an even split it would spend the
+    # whole budget and leave papers untranslated (and so invisible in ZH mode).
+    monkeypatch.setenv("LLM_API_KEY", "sk-test")
+    monkeypatch.setenv("LLM_SUMMARY_ENABLED", "0")
+    monkeypatch.setenv("APROPOS_OF_NOTHING_ENABLED", "0")
+    monkeypatch.delenv("NEWSDASH_PASSPHRASE", raising=False)
+    responses.get("https://n.example/feed.xml",
+                  body=simple_rss("News story", "https://n.example/1"))
+    responses.get("https://p.example/feed.xml",
+                  body=simple_rss("Paper story", "https://p.example/1"))
+    responses.post(CHAT_URL, json=translate_completion(
+        [{"i": 0, "title": "新闻中文", "summary": "摘要"}]))
+    responses.post(CHAT_URL, json=translate_completion(
+        [{"i": 0, "title": "论文中文", "summary": "摘要"}]))
+
+    root = make_repo(
+        site=zh_site(translate={"enabled": True, "max_items": 2}),
+        sources={"schema_version": 1, "presets": [], "sources": [
+            {"id": "n_feed", "type": "rss", "section": "news",
+             "name": "N", "url": "https://n.example/feed.xml", "lang": "en"},
+            {"id": "p_feed", "type": "rss", "section": "papers",
+             "name": "P", "url": "https://p.example/feed.xml", "lang": "en"},
+        ]},
+    )
+    out = tmp_path / "d"
+    build_mod.main(["--output-dir", str(out), "--repo-root", str(root)])
+
+    assert read(out / "news.json")["items"][0]["title_zh"] == "新闻中文"
+    assert read(out / "papers.json")["items"][0]["title_zh"] == "论文中文"

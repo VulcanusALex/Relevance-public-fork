@@ -28,6 +28,7 @@
 | `timezone` | IANA 名称 | 日界与开窗边界（显示用访客本地时钟） |
 | `windows.*` | 整数 | 见总览表；Schema 限定合理范围 |
 | `threads.*` | 对象 | 「线索 · Threads」AI 关键词聚合模块（生效时取代 Highlights）——见 §2c |
+| `translate.*` | 对象 | 外文条目的中文翻译——见 §2d |
 
 ### 2c. `threads` ——「线索 · Threads」AI 关键词聚合模块
 
@@ -46,6 +47,34 @@
 双语释义、一句「为何是现在」、一个收敛度判定，以及指回原始条目的逐信源
 angle。确切载荷结构与 public/private 范围划分见 `docs/DATA_CONTRACT.md`
 的 `threads.json` 一节。
+
+### 2d. `translate` —— 外文条目的中文翻译
+
+```json
+"translate": { "enabled": true, "max_items": 40 }
+```
+
+| 键 | 取值 | 默认 | 作用 |
+|---|---|---|---|
+| `translate.enabled` | 布尔 | `false` | 为 `lang != "zh"` 的条目生成 `title_zh` / `summary_zh`。同样需要 `LLM_API_KEY`（§4a），`--smoke` 下永不运行；Variable `LLM_TRANSLATE_ENABLED=0` 是急停开关 |
+| `translate.max_items` | 整数，`1`–`200` | `40` | **单次构建**最多翻译多少条，所有栏目共享这一个预算，且按栏目均分（news 的 24 小时窗口体量远大于 papers 的 7 天窗口，先到先得会让 papers 一条都分不到）；某栏目没用完的份额顺延给下一个。超出预算的部分按 `score` 从低到高丢弃，并在日志里写明丢了几条——不做静默截断 |
+
+翻译是唯一一个**开销随条目数增长**的 AI 功能（其余都是每次构建一两次调用），
+所以有三重成本控制：
+
+1. **缓存。** 每次构建先读上一次的 `news.json` / `papers.json`，条目的
+   `title`+`summary` 指纹（`translated_from` 字段）没变就直接复用已有译文，
+   不发请求。24 小时窗口配 2 小时 cron，稳态下每次只有个位数新条目需要翻译。
+2. **预算。** 见上面的 `max_items`。
+3. **独立模型。** Variable `LLM_TRANSLATE_MODEL` 与 `LLM_TRANSLATE_EXTRA_BODY`
+   可以让翻译走一个便宜快速的模型，而每日简报仍用强模型（§4a）。这在实践中
+   是必需的：部分推理模型拒绝 `enable_thinking: false`，会把约 90% 的输出预算
+   花在隐藏的思维链上，逐批翻译时代价高得离谱。
+
+只翻译标题与摘要。全文阅读器里的正文永远是原文——`translate.py` 不碰它。
+前端行为：界面切到中文时，有译文的外文条目会正常出现在信息流里（没有译文的
+外文条目仍然被隐藏），卡片标记 `译` 角标，原标题以小字副标题保留，搜索框中
+英文都能命中。
 
 ## 3. `config/sources.json`
 
@@ -89,7 +118,7 @@ angle。确切载荷结构与 public/private 范围划分见 `docs/DATA_CONTRACT
 | `crossref` | optional | `issn` 列表或 `query` | 期刊追踪；按记录创建日期算新旧 |
 | `semanticscholar` | optional | `query` | 免密钥尽力而为 |
 
-通用字段：`id`（snake_case，唯一）、`name`、`section`（`news`/`papers`/`following`/`private`）、`weight`（0–1，默认 0.8）、`max_results`（默认 50）、`lang`（`"zh"`/`"en"` 固定该信源条目的语言；省略则逐条自动检测）。当前界面语言也会筛选可见新闻/研究内容：英文模式只显示英文条目，中文模式只显示中文条目。Schema **拒绝**在 `category: "private"` 信源上出现 `url`/`path`。
+通用字段：`id`（snake_case，唯一）、`name`、`section`（`news`/`papers`/`following`/`private`）、`weight`（0–1，默认 0.8）、`max_results`（默认 50）、`lang`（`"zh"`/`"en"` 固定该信源条目的语言；省略则逐条自动检测）。当前界面语言也会筛选可见新闻/研究内容：英文模式只显示英文条目；中文模式显示中文条目，以及已翻译的外文条目（§2d）——未翻译的外文条目仍然隐藏。Schema **拒绝**在 `category: "private"` 信源上出现 `url`/`path`。
 
 v1 的全文阅读器没有配置开关。仅对 RSS/Atom 信源，若 feed 条目本身提供足量嵌入正文，管线会标记 **可阅读全文**，把清洗后的纯文本写入 `data/articles/`，前端通过 `#/read/<section>/<item_id>` 打开。只有摘要的 feed 仍与过去一样跳转到原站。
 
@@ -205,7 +234,9 @@ OpenRouter、Groq、Together、自建 Ollama/vLLM 均可；用 `LLM_BASE_URL` /
 | `<ID>_ENABLED` | Variable | 设 `0` = 急停信源 `<id>` |
 | `RSS_MAX_FEEDS` | Variable | OPML 展开上限 |
 | `LLM_BASE_URL` / `LLM_MODEL` | Variable | AI 端点与模型（§4a） |
-| `LLM_SUMMARY_ENABLED` / `TODAYS_IMAGE_ENABLED` / `APROPOS_OF_NOTHING_ENABLED` / `LLM_THREADS_ENABLED` | Variable | 设 `0` = 急停对应 AI 功能 |
+| `LLM_TIMEOUT` | Variable | 单次 LLM 调用的读超时秒数（默认 `60`，上限 `900`）。共享/排队型推理端点，或会先思考再输出的推理模型，单次调用经常超过一分钟——超时会让整个区块静默消失，把这个值调大即可 |
+| `LLM_TRANSLATE_MODEL` / `LLM_TRANSLATE_EXTRA_BODY` | Variable | 只给中文翻译用的模型与请求体补丁；不设则沿用 `LLM_MODEL` / `LLM_EXTRA_BODY`（§2d） |
+| `LLM_SUMMARY_ENABLED` / `TODAYS_IMAGE_ENABLED` / `APROPOS_OF_NOTHING_ENABLED` / `LLM_THREADS_ENABLED` / `LLM_TRANSLATE_ENABLED` | Variable | 设 `0` = 急停对应 AI 功能 |
 
 ## 7. 「想改 X」速查表
 
@@ -213,6 +244,8 @@ OpenRouter、Groq、Together、自建 Ollama/vLLM 均可；用 `LLM_BASE_URL` /
 |---|---|
 | 更快/更慢更新 | `update.yml` 的 cron（公开仓库可用 `*/30 * * * *`；私有仓库注意每月 2000 分钟） |
 | 更长的新闻窗口 | `site.json → windows.news_hours` |
+| 开关外文条目的中文翻译 | `site.json → translate.enabled`，或 Variable `LLM_TRANSLATE_ENABLED=0`（§2d） |
+| 翻译花太多钱/太慢 | 调低 `site.json → translate.max_items`，或用 `LLM_TRANSLATE_MODEL` 换个便宜快模型（§2d） |
 | 论文回看更久 | `windows.papers_days` |
 | 归档留更久 | `windows.archive_days` |
 | 关掉某个预置源 | `sources.json` 加 `{ "id": "...", "enabled": false }` |

@@ -3,6 +3,7 @@
 // Lives behind the unlock gate, like Clippings (the private page).
 
 import { listFavorites, removeFavorite } from "../annodb.js";
+import { localizedItem, searchableText } from "../content_lang.js";
 import { clear, el, safeHref } from "../dom.js";
 import { fmtDateTime, t } from "../i18n.js";
 import { get } from "../store.js";
@@ -31,6 +32,9 @@ export async function render(container) {
 
   function entryCard(fav) {
     const snap = fav.itemSnapshot || {};
+    // Snapshots taken before translation shipped carry no title_zh; localizedItem
+    // then falls back to the original, so old favorites keep rendering.
+    const shown = localizedItem(snap);
     return el("article", { class: "clipping type-favorite" },
       el("div", { class: "clipping-meta" },
         el("span", { class: "tag tag-favorite" }, "★"),
@@ -42,9 +46,12 @@ export async function render(container) {
       ),
       el("p", { class: "clipping-source" },
         el("a", { href: safeHref(snap.url), target: "_blank", rel: "noopener" },
-          snap.title || "untitled"),
+          shown.title || "untitled"),
         snap.venue ? ` · ${snap.venue}` : ""),
-      snap.summary ? el("p", { class: "clipping-note muted" }, snap.summary) : null,
+      shown.originalTitle
+        ? el("p", { class: "item-title-original", lang: "en" }, shown.originalTitle)
+        : null,
+      shown.summary ? el("p", { class: "clipping-note muted" }, shown.summary) : null,
       el("div", { class: "clipping-actions" },
         el("button", {
           class: "linklike danger",
@@ -62,11 +69,8 @@ export async function render(container) {
   function renderList() {
     clear(list);
     const q = state.q.trim().toLowerCase();
-    const visible = favorites.filter((fav) => {
-      const snap = fav.itemSnapshot || {};
-      return !q || `${snap.title || ""} ${snap.summary || ""} ${snap.source || ""}`
-        .toLowerCase().includes(q);
-    });
+    const visible = favorites.filter((fav) =>
+      !q || searchableText(fav.itemSnapshot || {}).includes(q));
     if (!visible.length) {
       list.appendChild(el("p", { class: "muted" }, t("fav.empty")));
       return;

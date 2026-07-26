@@ -1,0 +1,69 @@
+{
+  "$schema": "../schema/preset.schema.json",
+  "id": "zh-news",
+  "name": { "en": "Chinese-language news", "zh": "中文时事" },
+  "category": "open",
+  "section": "news",
+  "sources": [
+    {
+      "id": "thepaper_zh",
+      "type": "rss",
+      "name": "澎湃新闻",
+      "url": "https://feedx.net/rss/thepaper.xml",
+      "lang": "zh",
+      "weight": 0.9
+    },
+    {
+      "id": "nytimes_zh",
+      "type": "rss",
+      "name": "纽约时报中文网",
+      "url": "https://cn.nytimes.com/rss/",
+      "lang": "zh",
+      "weight": 1.0
+    },
+    {
+      "id": "dw_zh",
+      "type": "rss",
+      "name": "德国之声中文",
+      "url": "https://rss.dw.com/rdf/rss-chi-all",
+      "lang": "zh",
+      "max_results": 30,
+      "weight": 0.9
+    },
+    {
+      "id": "rfi_zh",
+      "type": "rss",
+      "name": "法广中文",
+      "url": "https://www.rfi.fr/cn/rss",
+      "lang": "zh",
+      "max_results": 30,
+      "weight": 0.85
+    },
+    {
+      "id": "rfa_zh",
+      "type": "rss",
+      "name": "自由亚洲电台",
+      "url": "https://www.rfa.org/mandarin/rss2.xml",
+      "lang": "zh",
+      "max_results": 30,
+      "weight": 0.8
+    },
+    {
+      "id": "wallstreetcn_zh",
+      "type": "rss",
+      "name": "华尔街见闻",
+      "url": "https://dedicated.wallstreetcn.com/rss.xml",
+      "lang": "zh",
+      "max_results": 30,
+      "weight": 0.8
+    }
+  ],
+  "tag_rules": [
+    { "tag": "中国", "any": ["中国", "北京", "国务院", "中共", "内地", "大陆"] },
+    { "tag": "欧洲", "any": ["欧盟", "欧洲", "德国", "法国", "意大利", "英国", "布鲁塞尔"] },
+    { "tag": "财经", "any": ["经济", "市场", "股市", "美联储", "央行", "通胀", "汇率", "财报"] },
+    { "tag": "科技", "any": ["科技", "半导体", "芯片", "互联网", "人工智能", "大模型"] },
+    { "tag": "国际", "any": ["美国", "俄罗斯", "乌克兰", "中东", "以色列", "联合国"] },
+    { "tag": "社会", "any": ["教育", "医疗", "就业", "住房", "人口", "移民"] }
+  ]
+}

@@ -48,10 +48,12 @@ rule above.
 - **Annotation sync** — commit annotations back to the repo *encrypted*, authorized by
   a fine-grained `NEWSDASH_SYNC_PAT` (secret name already reserved). Annotations stay
   unreadable without your passphrase; the PAT is scoped to this one repo.
-- **ZH item translation** — Chinese translations of individual news/paper
-  items via the same `LLM_API_KEY` reserved above (the brief/card enrichment
-  parts of this line have already shipped — see v0.1.0). The core pipeline stays
-  LLM-free; this remains a bolt-on, off by default.
+- ~~**ZH item translation**~~ — **shipped** as `site.translate` /
+  `scripts/newsdash/translate.py`: per-item `title_zh` / `summary_zh` via the
+  same `LLM_API_KEY`, with a fingerprint cache, a per-build budget, and an
+  optional separate translation model. Still a bolt-on, still off by default;
+  the core pipeline stays LLM-free. Full-text article bodies are not
+  translated. See CONFIG_REFERENCE §2d.
 - **AgentMail email ingestion** — newsletters as a source, via reserved `AGENTMAIL_*`
   secrets, following the ai-news-radar pattern (redacted digests, publish opt-in).
 - **Reader-side consumer skill** — install without forking and ask your agent

@@ -96,6 +96,16 @@ class Threads:
 
 
 @dataclass
+class Translate:
+    # Item-level Simplified-Chinese translation of foreign-language items.
+    # Off unless LLM_API_KEY is configured (and LLM_TRANSLATE_ENABLED != "0");
+    # max_items caps how many items a single build may translate — bounds on
+    # it (1..200) are enforced by config/schema/site.schema.json.
+    enabled: bool = False
+    max_items: int = 40
+
+
+@dataclass
 class SectionMeta:
     """Friendly, orderable metadata for a nav tab (section).
 
@@ -122,6 +132,7 @@ class SiteConfig:
     ranking: Ranking
     sections: list[SectionMeta] = field(default_factory=list)
     threads: Threads = field(default_factory=Threads)
+    translate: Translate = field(default_factory=Translate)
 
 
 @dataclass
@@ -341,6 +352,7 @@ def load_site(repo_root: Path) -> SiteConfig:
         raise ConfigError("config/site.json: ranking.max_per_source must be >= 1")
     sections = _parse_sections(doc.get("sections", []))
     threads = Threads(**doc.get("threads", {}))
+    translate = Translate(**doc.get("translate", {}))
     return SiteConfig(
         title=doc["title"],
         subtitle=doc.get("subtitle", ""),
@@ -353,6 +365,7 @@ def load_site(repo_root: Path) -> SiteConfig:
         ranking=rank,
         sections=sections,
         threads=threads,
+        translate=translate,
     )
 
 

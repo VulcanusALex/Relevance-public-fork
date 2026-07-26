@@ -164,6 +164,8 @@ crypto tests together.
     "full_text_available": true,          // present only when RSS/Atom embedded content qualified
     "full_text_file": "articles/news/a1b2c3d4e5f60708.json",
     "tags": ["model-release"], "lang": "en", "score": 0.73,
+    "title_zh": "…", "summary_zh": "…",  // present only when translated
+    "translated_from": "9f2a1c4d5e6b",   // fingerprint of the source text
     "extra": { "also_in": [ { "source": "…", "url": "…" } ] }
   } ]
 }
@@ -184,7 +186,19 @@ uses this same payload shape; the frontend groups it by source by default.
 declared, else detected per item. The frontend treats the active UI language
 as the content language for `news`, `papers`, `following`, Today feed blocks,
 and the full-text reader: English mode renders only `lang: "en"` items;
-Chinese mode renders only `lang: "zh"` items.
+Chinese mode renders `lang: "zh"` items **plus any item carrying a
+translation**.
+
+`title_zh` / `summary_zh` / `translated_from` are written by
+`scripts/newsdash/translate.py` (config `site.translate`, off by default) for
+items whose `lang` is not `"zh"`. All three are absent when the item was not
+translated, so a frontend must treat them as optional and fall back to
+`title` / `summary` — see `localizedItem()` in `assets/js/content_lang.js`.
+`translated_from` is a 12-hex fingerprint of the `title`+`summary` that was
+translated; the next build reuses the stored translation when the
+fingerprint still matches, and re-translates when the source text changed.
+Only these two fields are translated: a per-article `full_text` file is
+always the original language.
 
 RSS/Atom entries that include substantial embedded full content (for example
 Atom `content` or RSS `content:encoded`) additionally carry

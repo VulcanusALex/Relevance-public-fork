@@ -8,6 +8,48 @@ round of significant changes lands. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/); versions follow semver
 (minor = feature round, patch = fixes).
 
+## [0.7.0] — 2026-07-26
+
+### Added
+- **Item-level Chinese translation** (`site.translate`,
+  `scripts/newsdash/translate.py`) — foreign-language items get `title_zh` /
+  `summary_zh`, so Chinese mode reads the whole feed instead of only the
+  natively-Chinese sources. Closes the "ZH item translation" v0.2 candidate.
+  Off by default; needs `LLM_API_KEY` like every other AI bolt-on. Three cost
+  controls, because this is the only enrichment whose cost scales with item
+  count: a `translated_from` fingerprint cache (unchanged items are never
+  re-translated), a per-build `max_items` budget split evenly across sections,
+  and `LLM_TRANSLATE_MODEL` / `LLM_TRANSLATE_EXTRA_BODY` so a cheap fast model
+  can do the bulk work while a stronger one still writes the brief. Model
+  output is not trusted: out-of-range or renumbered indices are dropped rather
+  than smeared onto the wrong item. Titles and summaries only — a full-text
+  article body is always the original.
+- **Chinese source packs** `zh-news` and `zh-tech` — 澎湃新闻, 纽约时报中文网,
+  德国之声, 法广, 自由亚洲, 华尔街见闻 / 量子位, 36氪, 少数派, 爱范儿, InfoQ,
+  Solidot, 阮一峰, 美团技术团队. Every entry declares `lang: "zh"`.
+- **`LLM_TIMEOUT` Variable** — read timeout for one completion (default 60,
+  capped at 900). Shared/queued endpoints and reasoning models routinely
+  exceed a minute on one call, which surfaced as a `ReadTimeout` that silently
+  dropped the whole Threads block.
+
+### Changed
+- **Chinese mode no longer hides translated foreign items.** `content_lang.js`
+  gains `localizedItem()` / `searchableText()`: a translated card renders its
+  Chinese text, keeps the original headline as a small subtitle, carries a
+  `译` badge, and matches searches in either language. Untranslated foreign
+  items still stay hidden, as before.
+- **Tag ids may contain CJK** (`^[a-z0-9一-鿿-]{2,32}$` in the sources
+  and preset schemas), so a Chinese-first dashboard can show 「大模型」 rather
+  than `llm` on its filter chips.
+- Chinese typography for `[lang="zh-CN"]` content: looser line box, CJK font
+  stack ahead of the theme's Latin faces, and mid-word break opportunities for
+  Latin/URL runs embedded in CJK text.
+
+### Fixed
+- `APROPOS_OF_NOTHING_ENABLED` was documented as a kill switch but never
+  passed through to the build step in `update.yml`, so setting it did nothing
+  on a scheduled run.
+
 ## [0.6.0] — 2026-07-24
 
 ### Added

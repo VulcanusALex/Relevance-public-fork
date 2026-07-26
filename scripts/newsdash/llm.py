@@ -14,6 +14,11 @@ from typing import Mapping
 import requests
 
 LLM_TIMEOUT = 60  # completions run far longer than the DEFAULT_TIMEOUT GETs
+# Shared/queued inference endpoints (and reasoning models, which think before
+# emitting anything) can sit well past a minute on a single completion, which
+# surfaced as a ReadTimeout that silently dropped the whole block. Raise it
+# with the LLM_TIMEOUT Variable rather than editing this default.
+MAX_LLM_TIMEOUT = 900
 
 # Reasoning-capable models (DeepSeek reasoner/R1-style, o1-style, etc.) spend
 # part of this same budget on a hidden chain-of-thought before ever emitting
@@ -30,6 +35,24 @@ def resolve_endpoint(env: Mapping[str, str]) -> tuple[str, str]:
     base_url = (env.get("LLM_BASE_URL") or "https://api.openai.com/v1").strip()
     model = (env.get("LLM_MODEL") or "gpt-4o-mini").strip()
     return base_url, model
+
+
+def resolve_timeout(env: Mapping[str, str]) -> int:
+    """Read timeout for one completion, from the LLM_TIMEOUT Variable.
+
+    Clamped to 1..MAX_LLM_TIMEOUT; a non-numeric value falls back to the
+    default rather than failing the build (a broken Variable must never be
+    the reason a scheduled run dies).
+    """
+    raw = (env.get("LLM_TIMEOUT") or "").strip()
+    if not raw:
+        return LLM_TIMEOUT
+    try:
+        seconds = int(float(raw))
+    except ValueError:
+        print(f"[llm] LLM_TIMEOUT ignored: {raw!r} is not a number")
+        return LLM_TIMEOUT
+    return max(1, min(seconds, MAX_LLM_TIMEOUT))
 
 
 def resolve_extra_body(env: Mapping[str, str]) -> dict:
@@ -56,7 +79,8 @@ def resolve_extra_body(env: Mapping[str, str]) -> dict:
 def post_chat(base_url: str, api_key: str, model: str, messages: list[dict],
               session: requests.Session, *, json_mode: bool = False,
               max_tokens: int = MAX_RESPONSE_TOKENS,
-              extra_body: dict | None = None) -> str:
+              extra_body: dict | None = None,
+              timeout: int = LLM_TIMEOUT) -> str:
     body = {**(extra_body or {}), "model": model, "messages": messages,
             "max_tokens": max_tokens}
     if json_mode:
@@ -65,7 +89,7 @@ def post_chat(base_url: str, api_key: str, model: str, messages: list[dict],
         f"{base_url.rstrip('/')}/chat/completions",
         json=body,
         headers={"Authorization": f"Bearer {api_key}"},
-        timeout=LLM_TIMEOUT,
+        timeout=timeout,
     )
     resp.raise_for_status()
     choice = resp.json()["choices"][0]

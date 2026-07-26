@@ -275,6 +275,55 @@ button:focus-visible, a:focus-visible {
 }
 .original-link:hover { color: var(--accent); }
 
+/* ---- Chinese typography & machine-translated items ----
+   Set on [lang="zh-CN"] rather than a theme, so it applies to natively
+   Chinese sources and to translated foreign items alike. CJK text has no
+   inter-word spaces to carry the eye, so it wants a looser line box and a
+   slightly larger optical size than the Latin defaults above. The CJK font
+   stack is listed before the Latin fallbacks it inherits, so Latin words
+   inside a Chinese sentence still render in the theme's own face. */
+
+[lang="zh-CN"] .item-title,
+[lang="zh-CN"] .reader-title,
+[lang="zh-CN"] .item-summary,
+[lang="zh-CN"] .reader-summary,
+[lang="zh-CN"] .reader-body {
+  font-family: var(--font-heading), "PingFang SC", "Hiragino Sans GB",
+    "Source Han Sans SC", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif;
+}
+[lang="zh-CN"] .item-title { line-height: 1.5; letter-spacing: 0.01em; }
+[lang="zh-CN"] .item-summary {
+  line-height: 1.85;
+  letter-spacing: 0.01em;
+  font-size: 0.97rem;
+}
+[lang="zh-CN"] .reader-body { line-height: 1.95; letter-spacing: 0.01em; }
+/* CJK has no spaces, so the browser cannot find break opportunities in a
+   long run of Latin/URL text mixed into it; permit mid-word breaks. */
+[lang="zh-CN"] .item-summary,
+[lang="zh-CN"] .reader-body { overflow-wrap: anywhere; }
+
+/* The original headline, kept under a translated title for cross-checking
+   and so the English wording is still on the page to search against. */
+.item-title-original {
+  margin: -0.15rem 0 0.35rem;
+  font-family: var(--font-meta);
+  font-size: 0.78rem;
+  line-height: 1.4;
+  color: var(--fg-muted);
+  opacity: 0.75;
+}
+.translated-badge {
+  font-family: var(--font-meta);
+  font-size: 0.68rem;
+  letter-spacing: 0.06em;
+  border: 1px solid var(--rule-strong);
+  border-radius: 2em;
+  padding: 0 0.5em;
+  color: var(--fg-muted);
+  cursor: help;
+}
+
 mark.nd-highlight { background: var(--highlight-bg); color: inherit; padding: 0 0.05em; }
 mark.nd-highlight.has-note { border-bottom: 2px dotted var(--accent); cursor: help; }
 

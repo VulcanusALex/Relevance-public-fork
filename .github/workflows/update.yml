@@ -79,7 +79,17 @@ jobs:
           LLM_SUMMARY_ENABLED: ${{ vars.LLM_SUMMARY_ENABLED }}
           LLM_THREADS_ENABLED: ${{ vars.LLM_THREADS_ENABLED }}
           LLM_EXTRA_BODY: ${{ vars.LLM_EXTRA_BODY }}
+          # Shared/queued endpoints can exceed the 60s default on one call.
+          LLM_TIMEOUT: ${{ vars.LLM_TIMEOUT }}
+          # Translation may run on a cheaper/faster model than the brief, with
+          # its own body knobs (some models reject enable_thinking: false).
+          LLM_TRANSLATE_ENABLED: ${{ vars.LLM_TRANSLATE_ENABLED }}
+          LLM_TRANSLATE_MODEL: ${{ vars.LLM_TRANSLATE_MODEL }}
+          LLM_TRANSLATE_EXTRA_BODY: ${{ vars.LLM_TRANSLATE_EXTRA_BODY }}
           TODAYS_IMAGE_ENABLED: ${{ vars.TODAYS_IMAGE_ENABLED }}
+          # Documented as a kill switch but never passed through before, so
+          # setting it had no effect on a scheduled run.
+          APROPOS_OF_NOTHING_ENABLED: ${{ vars.APROPOS_OF_NOTHING_ENABLED }}
         run: python scripts/build.py --output-dir data
 
       - name: Commit and push

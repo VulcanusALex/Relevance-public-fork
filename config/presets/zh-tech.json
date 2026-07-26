@@ -1,0 +1,83 @@
+{
+  "$schema": "../schema/preset.schema.json",
+  "id": "zh-tech",
+  "name": { "en": "Chinese-language tech & AI", "zh": "中文科技与 AI" },
+  "category": "open",
+  "section": "news",
+  "sources": [
+    {
+      "id": "qbitai_zh",
+      "type": "rss",
+      "name": "量子位",
+      "url": "https://www.qbitai.com/feed",
+      "lang": "zh",
+      "weight": 1.0
+    },
+    {
+      "id": "36kr_zh",
+      "type": "rss",
+      "name": "36氪",
+      "url": "https://36kr.com/feed",
+      "lang": "zh",
+      "max_results": 30,
+      "weight": 0.8
+    },
+    {
+      "id": "sspai_zh",
+      "type": "rss",
+      "name": "少数派",
+      "url": "https://sspai.com/feed",
+      "lang": "zh",
+      "weight": 0.85
+    },
+    {
+      "id": "ifanr_zh",
+      "type": "rss",
+      "name": "爱范儿",
+      "url": "https://www.ifanr.com/feed",
+      "lang": "zh",
+      "weight": 0.8
+    },
+    {
+      "id": "infoq_zh",
+      "type": "rss",
+      "name": "InfoQ 中文",
+      "url": "https://www.infoq.cn/feed",
+      "lang": "zh",
+      "weight": 0.85
+    },
+    {
+      "id": "solidot_zh",
+      "type": "rss",
+      "name": "Solidot",
+      "url": "https://www.solidot.org/index.rss",
+      "lang": "zh",
+      "weight": 0.9
+    },
+    {
+      "id": "ruanyifeng_zh",
+      "type": "rss",
+      "name": "阮一峰的网络日志",
+      "url": "http://www.ruanyifeng.com/blog/atom.xml",
+      "lang": "zh",
+      "weight": 0.95
+    },
+    {
+      "id": "meituan_tech_zh",
+      "type": "rss",
+      "name": "美团技术团队",
+      "url": "https://tech.meituan.com/feed/",
+      "lang": "zh",
+      "weight": 0.85
+    }
+  ],
+  "tag_rules": [
+    { "tag": "大模型", "any": ["大模型", "LLM", "GPT", "Claude", "Gemini", "DeepSeek", "通义", "语言模型"] },
+    { "tag": "智能体", "any": ["智能体", "Agent", "agentic", "自主", "工具调用"] },
+    { "tag": "开源", "any": ["开源", "open source", "GitHub", "开放权重"] },
+    { "tag": "芯片算力", "any": ["芯片", "GPU", "算力", "英伟达", "半导体", "数据中心"] },
+    { "tag": "工程实践", "any": ["架构", "性能优化", "工程", "实践", "源码", "系统设计"] },
+    { "tag": "产品", "any": ["发布", "上线", "新品", "体验", "评测"] },
+    { "tag": "具身", "any": ["机器人", "具身", "人形", "自动驾驶", "世界模型"] }
+  ]
+}
